@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroByte — Monitoreo simple para cualquier invernadero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --bg-soft: #eef3ea;
+      --surface: #ffffff;
+      --surface-alt: #f9fbf7;
+      --ink: #17261c;
+      --ink-muted: #4b5e51;
+      --ink-light: #6e8174;
+      --green-900: #103824;
+      --green-700: #1b5e3c;
+      --green-500: #4d9e48;
+      --green-400: #7cc242;
+      --green-100: #e5f3dc;
+      --amber-500: #e07a2f;
+      --amber-100: #fef1e6;
+      --sky-600: #25779b;
+      --sky-100: #e6f4fa;
+      --border: #dce6d8;
+      --shadow-sm: 0 4px 14px rgba(16, 56, 36, 0.05);
+      --shadow-md: 0 14px 36px rgba(16, 56, 36, 0.09);
+      --shadow-lg: 0 24px 60px rgba(16, 56, 36, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --max-w: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(124, 194, 66, 0.10) 0%, transparent 36%),
+        radial-gradient(circle at 90% 18%, rgba(37, 119, 155, 0.08) 0%, transparent 34%),
+        radial-gradient(circle at 50% 80%, rgba(27, 94, 60, 0.06) 0%, transparent 45%);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--green-900);
+    }
+
+    code,
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---------- NAVBAR ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(246, 248, 244, 0.85);
+      border-bottom: 1px solid rgba(220, 230, 216, 0.85);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--green-900);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .brand span.badge-proto {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--green-100);
+      color: var(--green-700);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--green-700);
+    }
+
+    .nav-cta {
+      background: var(--green-700);
+      color: #fff !important;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 600 !important;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 4px 12px rgba(27, 94, 60, 0.22);
+    }
+
+    .nav-cta:hover {
+      background: var(--green-900);
+      transform: translateY(-1px);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--green-900);
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      padding: 64px 0 80px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--green-700);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-400);
+      box-shadow: 0 0 0 4px rgba(124, 194, 66, 0.25);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.25);
+        opacity: 0.7;
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.2vw, 3.45rem);
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(120deg, var(--green-700), var(--green-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary {
+      background: var(--green-700);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(27, 94, 60, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-900);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--green-900);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-soft);
+      transform: translateY(-2px);
+    }
+
+    .hero-mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-tag {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .browser-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .browser-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #dce6d8;
+    }
+
+    .browser-dots span:nth-child(1) {
+      background: #f28b82;
+    }
+
+    .browser-dots span:nth-child(2) {
+      background: #fdd663;
+    }
+
+    .browser-dots span:nth-child(3) {
+      background: #81c995;
+    }
+
+    .browser-url {
+      margin-left: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-light);
+      background: var(--bg);
+      padding: 3px 12px;
+      border-radius: 999px;
+      flex: 1;
+    }
+
+    .hero-frame img {
+      border-radius: 12px;
+      border: 1px solid #edf2eb;
+      cursor: zoom-in;
+    }
+
+    .floating-chip {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+
+    .floating-chip.top-right {
+      top: -14px;
+      right: -14px;
+    }
+
+    .floating-chip.bottom-left {
+      bottom: -16px;
+      left: -16px;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes floatY {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .chip-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    /* ---------- SECTIONS COMMON ---------- */
+    section {
+      padding: 80px 0;
+    }
+
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 44px;
+    }
+
+    .section-header.center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--green-700);
+      background: var(--green-100);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      margin-bottom: 14px;
+    }
+
+    .section-header p {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- SIMPLE EXPLANATION CARDS ---------- */
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+      background: var(--green-100);
+      color: var(--green-700);
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- AUDIENCE STRIP (FOR ALL GREENHOUSES) ---------- */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .audience-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .audience-item .emoji {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .audience-item h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .audience-item p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- INTERACTIVE SCREENSHOT TOUR ---------- */
+    .tour-wrapper {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tour-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tour-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tour-tab:hover {
+      border-color: var(--green-500);
+      color: var(--green-900);
+    }
+
+    .tour-tab.active {
+      background: var(--green-700);
+      color: #fff;
+      border-color: var(--green-700);
+      box-shadow: 0 6px 16px rgba(27, 94, 60, 0.22);
+    }
+
+    .tour-stage {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .tour-image-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .tour-image-box img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      border-radius: 10px;
+      cursor: zoom-in;
+      background: #fafcfa;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(16, 56, 36, 0.85);
+      color: #fff;
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .tour-info h3 {
+      font-size: 1.55rem;
+      margin-bottom: 12px;
+    }
+
+    .tour-info p {
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+    }
+
+    .tour-bullets {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tour-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .tour-bullets li span.check {
+      color: var(--green-500);
+      font-weight: 800;
+    }
+
+    /* ---------- PURE THEORY: INFORMATION IN ORGANIZATIONS ---------- */
+    .theory-pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .pipeline-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pipeline-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--sky-600);
+      background: var(--sky-100);
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .pipeline-step h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .pipeline-step p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .info-sandbox {
+      background: linear-gradient(135deg, #133926, #1d5639);
+      color: #f4faf2;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .info-sandbox h3 {
+      color: #fff;
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .info-sandbox p {
+      color: #cfe3d5;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .scenario-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scenario-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .scenario-btn.active,
+    .scenario-btn:hover {
+      background: var(--green-400);
+      color: var(--green-900);
+      border-color: var(--green-400);
+    }
+
+    .info-output-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .io-row {
+      background: rgba(0, 0, 0, 0.18);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .io-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ed988;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .io-val {
+      font-size: 0.93rem;
+      color: #fff;
+    }
+
+    /* ---------- NONA OLIMPIA GRATITUDE & SPOTLIGHT ---------- */
+    .nona-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f8ec 100%);
+      border: 1px solid #cde2c4;
+      border-radius: var(--radius-lg);
+      padding: 42px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 38px;
+      align-items: center;
+    }
+
+    .nona-brand-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nona-logo {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      margin: 0 auto 16px;
+    }
+
+    .nona-location {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green-700);
+      background: var(--green-100);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .nona-facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .nona-fact {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .nona-fact strong {
+      display: block;
+      color: var(--green-900);
+      font-size: 0.9rem;
+    }
+
+    .students-thanks {
+      margin-top: 24px;
+      background: var(--amber-100);
+      border: 1px solid #f5d3b5;
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      font-size: 0.94rem;
+      color: #5c3718;
+    }
+
+    /* ---------- TEAM SECTION ---------- */
+    .team-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .team-badge-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-badge-card img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .member-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--green-400);
+    }
+
+    .member-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--green-100);
+      color: var(--green-700);
+      display: grid;
+      place-items: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .member-card h4 {
+      font-size: 1.03rem;
+      margin-bottom: 4px;
+    }
+
+    .member-career {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--green-700);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .member-role {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .catedra-note {
+      margin-top: 26px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      font-size: 0.91rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .site-footer {
+      background: var(--green-900);
+      color: #d8eadc;
+      padding: 48px 0 34px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #9ec0a8;
+    }
+
+    /* ---------- LIGHTBOX MODAL ---------- */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 26, 17, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      max-width: 1040px;
+      width: 100%;
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      position: relative;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .lightbox-caption {
+      padding: 10px 8px 4px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: var(--green-900);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ---------- SCROLL REVEAL ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 1024px) {
+
+      .hero-grid,
+      .tour-stage,
+      .info-sandbox,
+      .nona-card {
+        grid-template-columns: 1fr;
+      }
+
+      .cards-4,
+      .theory-pipeline,
+      .audience-grid,
+      .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .floating-chip.top-right {
+        top: 10px;
+        right: 10px;
+      }
+
+      .floating-chip.bottom-left {
+        bottom: 10px;
+        left: 10px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        flex-direction: column;
+        padding: 18px 24px 24px;
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        align-items: flex-start;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .cards-4,
+      .cards-3,
+      .cards-2,
+      .theory-pipeline,
+      .audience-grid,
+      .team-grid,
+      .nona-facts {
+        grid-template-columns: 1fr;
+      }
+
+      .nona-card {
+        padding: 24px;
+      }
+
+      .floating-chip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand">
+        <img src="Logo%20del%20equipo.webp" alt="Logo AgroByte" class="brand-logo" />
+        <span>AgroByte</span>
+        <span class="badge-proto">Prototipo Web</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">Menú ☰</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#que-es">Qué es</a></li>
+        <li><a href="#pantallas">El sistema</a></li>
+        <li><a href="#informacion">La información</a></li>
+        <li><a href="#nona-olimpia">Nona Olimpia</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#pantallas" class="nav-cta">Ver pantallas</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="inicio" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>Proyecto académico · Prototipo educativo · Grupo 2 · 2026</span>
+        </div>
+        <h1>
+          Tu invernadero, <span class="highlight">claro y en tu pantalla</span>, sin complicarse la vida.
+        </h1>
+        <p class="hero-lead">
+          <strong>AgroByte</strong> es un prototipo web desarrollado con fines educativos para explorar cómo cualquier
+          invernadero, vivero o huerta bajo cubierta podría visualizar su temperatura, radiación solar y viento de forma
+          simple, sin depender de planillas sueltas ni recorridas constantes.
+        </p>
+        <div class="hero-actions">
+          <a href="#pantallas" class="btn btn-primary">Explorar pantallas del sistema</a>
+          <a href="#nona-olimpia" class="btn btn-secondary">Nuestra inspiración en Jujuy</a>
+        </div>
+        <div class="hero-mini-tags">
+          <span class="mini-tag">📱 Acceso web desde cualquier dispositivo</span>
+          <span class="mini-tag">🌤️ Pensado para múltiples cultivos</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-frame">
+          <div class="browser-dots">
+            <span></span><span></span><span></span>
+            <div class="browser-url mono">agrobyte.app / monitor-invernadero</div>
+          </div>
+          <img src="Monitor.png" alt="Monitor principal de AgroByte" class="zoomable"
+            data-caption="Monitor principal de AgroByte: variables en tiempo real, alertas y evolución gráfica." />
+        </div>
+
+        <div class="floating-chip top-right">
+          <div class="chip-icon" style="background: var(--amber-100); color: var(--amber-500);">☀️</div>
+          <div>
+            <strong>Alerta inteligente</strong><br />
+            <span style="color: var(--ink-light); font-size: 0.78rem;">Filtra nubes pasajeras</span>
+          </div>
+        </div>
+
+        <div class="floating-chip bottom-left">
+          <div class="chip-icon" style="background: var(--green-100); color: var(--green-700);">🌱</div>
+          <div>
+            <strong>Prototipo educativo</strong><br />
+            <span style="color: var(--ink-light); font-size: 0.78rem;">Con potencial para cualquier invernadero</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUÉ ES AGROBYTE Y QUÉ ESPERA HACER -->
+  <section id="que-es" class="section-alt">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow">Simple y al grano</span>
+        <h2>¿Qué es AgroByte y qué espera hacer?</h2>
+        <p>
+          Es un prototipo académico creado para aprender y probar ideas, pero pensado con una base flexible: mostrar
+          cómo una ventana web sencilla podría ayudar a distintos invernaderos a mirar su clima interno, evitar
+          sobresaltos por cambios bruscos y guardar historia útil, con la posibilidad de crecer a futuro si se conecta a
+          entornos reales.
+        </p>
+      </div>
+
+      <div class="cards-4">
+        <article class="card reveal">
+          <div class="card-icon">👀</div>
+          <h3>1. Ver todo de un vistazo</h3>
+          <p>
+            Reúne temperatura, radiación solar y viento en un tablero web limpio. Hoy funciona con datos simulados para
+            demostrar la idea; mañana puede conectarse a sensores reales.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-icon" style="background: var(--amber-100); color: var(--amber-500);">🛡️</div>
+          <h3>2. Filtrar falsas alarmas</h3>
+          <p>
+            Permite definir rangos y tiempos de espera (tolerancias) para no reaccionar ante una nube pasajera o una
+            ráfaga momentánea, evitando la sobreactuación de equipos.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-icon" style="background: var(--sky-100); color: var(--sky-600);">🔔</div>
+          <h3>3. Avisar antes que tarde</h3>
+          <p>
+            Genera alertas y recomendaciones claras cuando el cultivo sale de su zona cómoda, respetando siempre la
+            prioridad del criterio humano y el modo manual.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-icon">📈</div>
+          <h3>4. Escalar a futuro</h3>
+          <p>
+            Espera crecer paso a paso: pasar de datos simulados a sensores físicos, sumar humedad o lluvia, controlar
+            múltiples módulos desde un solo lugar y exportar reportes.
+          </p>
+        </article>
+      </div>
+
+      <div class="audience-grid reveal">
+        <div class="audience-item">
+          <div class="emoji">🥬</div>
+          <h4>Invernaderos hidropónicos</h4>
+          <p>Seguimiento claro del microclima para cultivos sensibles a los cambios de sol y temperatura.</p>
+        </div>
+        <div class="audience-item">
+          <div class="emoji">🌺</div>
+          <h4>Viveros y floricultura</h4>
+          <p>Rangos y alertas ajustables según cada especie, estación y etapa de crecimiento.</p>
+        </div>
+        <div class="audience-item">
+          <div class="emoji">🌾</div>
+          <h4>Huertas bajo cubierta</h4>
+          <p>Toda la información ambiental reunida en una sola pantalla, sin depender de planillas sueltas.</p>
+        </div>
+        <div class="audience-item">
+          <div class="emoji">🏢</div>
+          <h4>Emprendimientos en crecimiento</h4>
+          <p>Pensado para arrancar con un módulo y escalar fácilmente hacia varios invernaderos a futuro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECORRIDO VISUAL POR EL SISTEMA -->
+  <section id="pantallas">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="eyebrow">Recorrido por el prototipo</span>
+        <h2>Así se ve AgroByte por dentro</h2>
+        <p>
+          Hacé clic en cada módulo para ver las pantallas reales que construimos. Si querés mirar algún detalle más de
+          cerca, tocá cualquier imagen para ampliarla.
+        </p>
+      </div>
+
+      <div class="tour-wrapper reveal">
+        <div class="tour-tabs" role="tablist">
+          <button class="tour-tab active" data-screen="monitor">📊 Monitor en Tiempo Real</button>
+          <button class="tour-tab" data-screen="config">⚙️ Configuración de Parámetros</button>
+          <button class="tour-tab" data-screen="clima">🌦️ Clima en Detalle</button>
+          <button class="tour-tab" data-screen="reportes">📄 Reportes CSV</button>
+          <button class="tour-tab" data-screen="simulador">🧪 Simulador</button>
+        </div>
+
+        <div class="tour-stage">
+          <div class="tour-image-box">
+            <img id="tourImage" src="Monitor.png" alt="Pantalla de Monitor en AgroByte" class="zoomable"
+              data-caption="Monitor de Invernadero — Vista principal con variables, estado y curvas de evolución." />
+            <span class="zoom-hint">🔍 Clic para ampliar</span>
+          </div>
+
+          <div class="tour-info" id="tourInfo">
+            <h3>Monitor de Invernadero</h3>
+            <p>
+              Es la pantalla principal de bienvenida: muestra en segundos cómo está el ambiente dentro del invernadero y
+              si hay algo que requiera atención.
+            </p>
+            <ul class="tour-bullets">
+              <li><span class="check">✓</span> Tarjetas rápidas de radiación solar, temperatura, viento, clima y cultivo
+                activo.</li>
+              <li><span class="check">✓</span> Selector claro entre modo Automático y Manual, con indicador de conexión
+                en línea.</li>
+              <li><span class="check">✓</span> Alertas visibles en pantalla con explicación del riesgo (ej.
+                fotoinhibición).</li>
+              <li><span class="check">✓</span> Gráficos comparativos con líneas de límite mínimo y máximo para hoy, 24 h
+                o 7 días.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN TEÓRICA PURA SOBRE LA INFORMACIÓN -->
+  <section id="informacion" class="section-alt">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow">Teoría de los Sistemas de Información</span>
+        <h2>¿Por qué importa la información en cualquier empresa?</h2>
+        <p>
+          Más allá del rubro, toda organización convive con un entorno cambiante. Desde un punto de vista puramente
+          teórico, la información no es un lujo técnico: es el puente entre lo que ocurre en la realidad y las
+          decisiones que mantienen viva a una empresa.
+        </p>
+      </div>
+
+      <div class="theory-pipeline reveal">
+        <div class="pipeline-step">
+          <span class="pipeline-num">01 · DATO CRUDO</span>
+          <h3>Hechos aislados</h3>
+          <p>
+            Un número suelto (como <code>28 °C</code> o <code>14:30</code>) por sí solo no dice demasiado. Es apenas una
+            señal del entorno sin contexto ni propósito.
+          </p>
+        </div>
+        <div class="pipeline-step">
+          <span class="pipeline-num">02 · PROCESO</span>
+          <h3>Orden y contexto</h3>
+          <p>
+            Cuando los datos se filtran, se comparan contra reglas o se cruzan con el tiempo, cobran sentido y dejan de
+            ser ruido pasajero.
+          </p>
+        </div>
+        <div class="pipeline-step">
+          <span class="pipeline-num">03 · INFORMACIÓN</span>
+          <h3>Conocimiento útil</h3>
+          <p>
+            La información reduce la incertidumbre. Permite entender si una situación es normal, si hay tendencia de
+            cambio o si existe un desvío.
+          </p>
+        </div>
+        <div class="pipeline-step">
+          <span class="pipeline-num">04 · DECISIÓN</span>
+          <h3>Acción con respaldo</h3>
+          <p>
+            Cualquier empresa —grande o chica— decide mejor cuando reemplaza la intuición aislada por evidencia
+            oportuna, confiable y trazable.
+          </p>
+        </div>
+      </div>
+
+      <div class="info-sandbox reveal">
+        <div>
+          <h3>Probalo en teoría: del dato a la decisión</h3>
+          <p>
+            En cualquier organización del mundo, el valor de un sistema de información está en transformar mediciones
+            crudas en tranquilidad para decidir. Elegí un escenario genérico para ver esa transformación:
+          </p>
+          <div class="scenario-buttons">
+            <button class="scenario-btn active" data-sc="normal">Condición estable</button>
+            <button class="scenario-btn" data-sc="cloud">Variación pasajera</button>
+            <button class="scenario-btn" data-sc="alert">Desvío sostenido</button>
+          </div>
+        </div>
+
+        <div class="info-output-box" id="infoOutput">
+          <div class="io-row">
+            <span class="io-label">1. Dato sin procesar</span>
+            <div class="io-val mono" id="ioRaw">Temp: 20.9 °C | Rad: 372 W/m² | Viento: 15.9 km/h</div>
+          </div>
+          <div class="io-row">
+            <span class="io-label">2. Información generada</span>
+            <div class="io-val" id="ioInfo">Todas las variables permanecen dentro de la banda operativa saludable de
+              forma sostenida.</div>
+          </div>
+          <div class="io-row">
+            <span class="io-label">3. Impacto organizacional</span>
+            <div class="io-val" id="ioDecision">Confirma estabilidad operativa sin intervenir recursos ni generar
+              alertas innecesarias.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-3" style="margin-top: 28px;">
+        <article class="card reveal">
+          <div class="card-icon" style="background: var(--sky-100); color: var(--sky-600);">🧭</div>
+          <h3>Reduce la incertidumbre</h3>
+          <p>
+            En teoría de la información, informar es literalmente disminuir lo desconocido. Cuanto más clara y oportuna
+            es la información, menor es el margen de error al actuar.
+          </p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon">🗂️</div>
+          <h3>Construye memoria institucional</h3>
+          <p>
+            Cuando el conocimiento queda solo en la cabeza de una persona o en anotaciones dispersas, se pierde fácil.
+            El registro histórico convierte experiencias en aprendizaje reutilizable.
+          </p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" style="background: var(--amber-100); color: var(--amber-500);">🔄</div>
+          <h3>Retroalimenta al sistema</h3>
+          <p>
+            Según la Teoría General de Sistemas, toda organización es un sistema abierto que intercambia datos con su
+            entorno y usa la retroalimentación para corregirse a tiempo.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGRADECIMIENTO Y RESEÑA DE NONA OLIMPIA -->
+  <section id="nona-olimpia">
+    <div class="container">
+      <div class="nona-card reveal">
+        <div class="nona-brand-box">
+          <img src="logo%20de%20la%20empresa.png" alt="Logo de Nona Olimpia" class="nona-logo" />
+          <span class="nona-location">📍 Las Pampitas, Perico · Jujuy</span>
+          <h3>Nona Olimpia</h3>
+          <p style="font-size: 0.9rem; color: var(--ink-muted); margin-top: 6px;">
+            Finca modelo e innovación hidropónica sustentable en el Norte Argentino.
+          </p>
+
+          <div class="nona-facts">
+            <div class="nona-fact">
+              <strong>💧 ~10% de agua</strong>
+              Frente al cultivo tradicional en suelo, reutilizando solución nutritiva.
+            </div>
+            <div class="nona-fact">
+              <strong>🌱 Cultivo limpio</strong>
+              Producción sin suelo que preserva la tierra natural y reduce desperdicios.
+            </div>
+            <div class="nona-fact">
+              <strong>🥬 Pioneros NOA</strong>
+              Producción continua de Salanova, rúcula, albahaca y hojas premium.
+            </div>
+            <div class="nona-fact">
+              <strong>🌿 Legado familiar</strong>
+              Liderado por la Ing. Agr. Ana Savio en homenaje a su abuela Olimpia.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="eyebrow">¡Muchas Gracias!</span>
+          <h2 style="font-size: clamp(1.7rem, 2.8vw, 2.3rem); margin-bottom: 14px;">
+            El enorme valor de una empresa que abre sus puertas a los estudiantes
+          </h2>
+          <p style="color: var(--ink-muted); margin-bottom: 14px;">
+            Queremos agradecer de corazón a <strong>Nona Olimpia</strong> y especialmente a <strong>Ana Savio</strong>,
+            responsable del cultivo, por recibirnos en su establecimiento de Perico, compartir su historia y dedicarnos
+            su tiempo con tanta calidez.
+          </p>
+          <p style="color: var(--ink-muted);">
+            Nona Olimpia es un orgullo jujeño: un emprendimiento referente de agricultura sustentable que combina
+            tradición familiar con hidroponía de vanguardia, logrando vegetales frescos todo el año con enorme
+            eficiencia hídrica y respeto por el ambiente.
+          </p>
+
+          <div class="students-thanks">
+            <strong>Por qué esto transforma nuestra formación:</strong> salir del aula, escuchar a quienes producen
+            todos los días y probar ideas en el mundo real nos enseña muchísimo más que cualquier apunte. ¡Gracias, Nona
+            Olimpia, por apostar por la educación y el talento joven!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EQUIPO Y CÁTEDRA -->
+  <section id="equipo" class="section-alt">
+    <div class="container">
+      <div class="team-header-box reveal">
+        <div class="section-header" style="margin-bottom: 0;">
+          <span class="eyebrow">Grupo 2 · Año 2026</span>
+          <h2>Quienes somos?</h2>
+          <p>
+            Un equipo interdisciplinario de la Facultad de Ingeniería (UNJu), mezclando miradas de Ingeniería
+            Informática, Ingeniería Industrial y Licenciatura en Sistemas.
+          </p>
+        </div>
+
+        <div class="team-badge-card">
+          <img src="Logo%20del%20equipo.webp" alt="Logo del equipo AgroByte" />
+          <div>
+            <strong style="display: block; color: var(--green-900);">Equipo AgroByte</strong>
+            <span style="font-size: 0.84rem; color: var(--ink-muted);">Sistemas de Información · UNJu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        <div class="member-card reveal">
+          <div class="member-avatar">FO</div>
+          <h4>Ortega, Franco Gabriel</h4>
+          <span class="member-career">Ingeniería Informática</span>
+          <p class="member-role">Scrum Master, Product Owner, Análisis Funcional y Desarrollo Frontend.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">MM</div>
+          <h4>Martinez, Máximo Tomás</h4>
+          <span class="member-career">Ingeniería Informática</span>
+          <p class="member-role">Análisis Funcional, Desarrollo Backend / Base de datos y QA Tester.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">EC</div>
+          <h4>Copas, Edgar Maximiliano</h4>
+          <span class="member-career">Ingeniería Informática</span>
+          <p class="member-role">Análisis Funcional, Desarrollo Backend / Base de datos y QA Tester.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">MQ</div>
+          <h4>Quispe Rojas, Moises Esteban Nicolas</h4>
+          <span class="member-career">Ingeniería Informática</span>
+          <p class="member-role">Análisis Funcional, Desarrollo Backend / Base de datos y QA Tester.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">NB</div>
+          <h4>Bonilla, Noelia</h4>
+          <span class="member-career">Licenciatura en Sistemas</span>
+          <p class="member-role">Análisis Funcional, Desarrollo Backend / Base de datos y QA Tester.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">KA</div>
+          <h4>Argota, Karina Anabel</h4>
+          <span class="member-career">Ingeniería Industrial</span>
+          <p class="member-role">Gestión y planificación del proyecto, análisis económico y Documentación.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">JM</div>
+          <h4>Mendez, Jose Pablo</h4>
+          <span class="member-career">Ingeniería Industrial</span>
+          <p class="member-role">Gestión y planificación del proyecto (Gantt/PERT) y Documentación.</p>
+        </div>
+
+        <div class="member-card reveal">
+          <div class="member-avatar">FR</div>
+          <h4>Rojas, Franco Damian</h4>
+          <span class="member-career">Ingeniería Industrial</span>
+          <p class="member-role">Gestión y planificación del proyecto, costos-beneficios y Documentación.</p>
+        </div>
+      </div>
+
+      <div class="catedra-note reveal">
+        Agradecimiento especial a las docentes de la cátedra <strong>Sistemas de Información / Sistemas de Información
+          para la Gestión</strong>:
+        Prof. Adjunta <strong>Lic. Analía Herrera Cognetta</strong> y JTP <strong>Ing. Laura Villarrubia</strong>, junto
+        a los estudiantes adscriptos
+        <strong>Juan Nicolás Mendoza</strong> (Ing. Informática), <strong>Wara Micaela Cachambi Patzi</strong> (Ing.
+        Industrial) y <strong>Celeste Betsabé Tolaba</strong> (Lic. en Sistemas) por su acompañamiento continuo.
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="Logo%20del%20equipo.webp" alt="AgroByte" />
+          <div>
+            <strong style="color: #fff; font-size: 1.08rem;">AgroByte</strong>
+            <div style="font-size: 0.85rem; color: #b5d2be;">Software web liviano para la supervisión de invernaderos
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.88rem; color: #cde2d3;">
+          Inspirado en nuestra experiencia con <strong>Nona Olimpia</strong> · Jujuy, Argentina
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Trabajo de Campo Interdisciplinario · Grupo 2 · 2026</span>
+        <span>Hecho con curiosidad, mates y aprendizaje compartido 🌱</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">×</button>
+      <img id="lightboxImg" src="" alt="Vista ampliada" />
+      <div class="lightbox-caption">
+        <span id="lightboxCaption"></span>
+        <span style="font-size: 0.8rem; color: var(--ink-light);">Esc o clic afuera para cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+    // Interactive System Tour data
+    const screens = {
+      monitor: {
+        src: 'Monitor.png',
+        alt: 'Monitor de Invernadero en AgroByte',
+        caption: 'Monitor de Invernadero — Variables en tiempo real, alertas y gráficos históricos.',
+        title: 'Monitor de Invernadero',
+        desc: 'Es la pantalla principal de bienvenida: muestra en segundos cómo está el ambiente dentro del invernadero y si hay algo que requiera atención.',
+        bullets: [
+          'Tarjetas rápidas de radiación solar, temperatura, viento, clima y cultivo activo.',
+          'Selector claro entre modo Automático y Manual, con indicador de conexión en línea.',
+          'Alertas visibles en pantalla con explicación del riesgo (ej. fotoinhibición).',
+          'Gráficos comparativos con líneas de límite mínimo y máximo para hoy, 24 h o 7 días.'
+        ]
+      },
+      simulador: {
+        src: 'Simulador.png',
+        alt: 'Simulador Climático y Actuadores en AgroByte',
+        caption: 'Simulador (Agregado) — Módulo complementario para generar datos de prueba sin depender de sensores reales.',
+        title: 'Simulador Climático (Agregado de pruebas)',
+        desc: 'Es un módulo complementario que sumamos para sortear la dificultad de conseguir datos reales de sensores durante el desarrollo, permitiéndonos probar y validar el comportamiento del sistema.',
+        bullets: [
+          'Genera variaciones de temperatura, radiación solar y viento para alimentar el prototipo.',
+          'Permite observar cómo responderían la media sombra, cortinas y ventiladores en distintos escenarios.',
+          'Incluye parámetros de retardo térmico para poner a prueba los filtros y tolerancias.',
+          'Funciona como banco de pruebas temporal mientras no se cuente con mediciones físicas reales.'
+        ]
+      },
+      config: {
+        src: 'Configuracion.png',
+        alt: 'Configuración de Parámetros en AgroByte',
+        caption: 'Configuración de Parámetros — Selección de cultivo y umbrales con tolerancia.',
+        title: 'Configuración de Parámetros',
+        desc: 'Cada cultivo tiene su temperamento. Desde acá podés elegir qué estás produciendo y ajustar sus límites de forma simple.',
+        bullets: [
+          'Selector de cultivo activo (por ejemplo, Lechuga Morada u otras variedades) con umbrales propios.',
+          'Definición de temperatura mínima y máxima permitida con explicaciones claras en pantalla.',
+          'Configuración de radiación solar límite para desplegar o recoger la media sombra.',
+          'Tiempos de persistencia y espera para evitar movimientos repetitivos por nubes breves.'
+        ]
+      },
+      clima: {
+        src: 'Historial%20Clima%20al%20detalle.png',
+        alt: 'Clima en Detalle y Pronóstico en AgroByte',
+        caption: 'Clima en Detalle — Pronóstico extendido de 7 días y evolución por fecha.',
+        title: 'Clima en Detalle y Pronóstico',
+        desc: 'Para anticiparse hay que mirar hacia adelante y hacia atrás: combina pronóstico extendido con el detalle horario de las mediciones.',
+        bullets: [
+          'Filtro por fecha de referencia y resolución temporal (por hora, 24 h, etc.).',
+          'Pronóstico extendido día por día con temperatura, probabilidad de lluvia y viento.',
+          'Curvas detalladas de temperatura ambiente y radiación global horizontal.',
+          'Lectura rápida de mínimos, máximos y banda óptima para no perderse en tablas eternas.'
+        ]
+      },
+      reportes: {
+        src: 'Reportes.png',
+        alt: 'Reportes del Invernadero y exportación CSV en AgroByte',
+        caption: 'Reportes del Invernadero — Generación y descarga de archivos CSV históricos.',
+        title: 'Reportes e Historial Exportable',
+        desc: 'Porque lo que no se registra se olvida, AgroByte ordena los eventos y promedios diarios para que puedas descargarlos cuando quieras.',
+        bullets: [
+          'Selección sencilla de rango de fechas (desde / hasta) y tipo de informe.',
+          'Generación instantánea de reportes consolidados en formato CSV compatible con Excel o Sheets.',
+          'Listado ordenado de archivos generados listos para descargar o limpiar.',
+          'Memoria histórica pensada para comparar campañas y mejorar decisiones futuras.'
+        ]
+      }
+    };
+
+    const tourTabs = document.querySelectorAll('.tour-tab');
+    const tourImage = document.getElementById('tourImage');
+    const tourInfo = document.getElementById('tourInfo');
+
+    tourTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.screen;
+        const data = screens[key];
+        if (!data) return;
+
+        tourTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        tourImage.src = data.src;
+        tourImage.alt = data.alt;
+        tourImage.dataset.caption = data.caption;
+
+        tourInfo.innerHTML = `
+          <h3>${data.title}</h3>
+          <p>${data.desc}</p>
+          <ul class="tour-bullets">
+            ${data.bullets.map(b => `<li><span class="check">✓</span> ${b}</li>`).join('')}
+          </ul>
+        `;
+      });
+    });
+
+    // Interactive Theory Sandbox: Data -> Information -> Decision
+    const scenarios = {
+      normal: {
+        raw: 'Temp: 20.9 °C | Rad: 372 W/m² | Viento: 15.9 km/h',
+        info: 'Todas las variables permanecen dentro de la banda operativa saludable de forma sostenida.',
+        decision: 'Confirma estabilidad operativa sin intervenir recursos ni generar alertas innecesarias.'
+      },
+      cloud: {
+        raw: 'Rad: 760 → 410 → 745 W/m² en 45 segundos',
+        info: 'Variación breve (nube transitoria). El filtro de persistencia descarta que sea un cambio climático real.',
+        decision: 'Evita reacciones precipitadas ante ruido momentáneo y mantiene la estabilidad del criterio operativo.'
+      },
+      alert: {
+        raw: 'Rad: 785 W/m² sostenidos > 5 min | Temp: 29.1 °C',
+        info: 'Desvío confirmado respecto al umbral configurado para el cultivo. Riesgo de estrés térmico/lumínico.',
+        decision: 'Emite alerta explicativa y deja registro histórico para actuar con fundamento.'
+      }
+    };
+
+    const scenarioBtns = document.querySelectorAll('.scenario-btn');
+    const ioRaw = document.getElementById('ioRaw');
+    const ioInfo = document.getElementById('ioInfo');
+    const ioDecision = document.getElementById('ioDecision');
+
+    scenarioBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sc = scenarios[btn.dataset.sc];
+        if (!sc) return;
+        scenarioBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ioRaw.textContent = sc.raw;
+        ioInfo.textContent = sc.info;
+        ioDecision.textContent = sc.decision;
+      });
+    });
+
+    // Lightbox modal
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('zoomable')) {
+        lightboxImg.src = e.target.src;
+        lightboxCaption.textContent = e.target.dataset.caption || e.target.alt;
+        lightbox.classList.add('open');
+      }
+    });
+
+    const closeLightbox = () => lightbox.classList.remove('open');
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Scroll reveal observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+
+</html>
